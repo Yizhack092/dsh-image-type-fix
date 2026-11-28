@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Image type fix",
+    "description": "Reads an image's own bytes before upload and declares the real format, so a JPEG saved as .png attaches instead of being refused with \"unsupported format\". Covers the chat composer and infinite-canvas file nodes. Formats the host does not accept but the browser can decode (BMP, TIFF, AVIF, ICO) are converted to PNG on the composer path; the declared name follows the real extension. State: GET /api/dsh-image-type-fix/state."
+  }
+}

@@ -1,0 +1,4 @@
+# Standalone registration for the profile loader.
+- insert:
+    - id: image-type-fix
+      name: '@local/dsh-image-type-fix'

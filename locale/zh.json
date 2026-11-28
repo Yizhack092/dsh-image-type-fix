@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "图片类型修正",
+    "description": "上传前按文件字节判断图片真实格式，把真实类型报给宿主：「扩展名是 .png、内容其实是 JPEG」的图片不再被拒绝成「仅支持 PNG、JPG、WebP、GIF 格式的图片」。聊天输入框与无限画布文件节点两处都改；宿主不收但浏览器能解的格式（BMP、TIFF、AVIF、ICO）先转 PNG；文件名扩展名同步改正确。状态：GET /api/dsh-image-type-fix/state。"
+  }
+}

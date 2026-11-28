@@ -1,0 +1,51 @@
+{
+  "name": "@local/dsh-image-type-fix",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Repair image uploads whose extension lies about the real bytes (a JPEG saved as .png)",
+  "license": "MIT",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "dsh-bundle",
+    "image",
+    "upload",
+    "mime-type"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Yizhack092/dsh-image-type-fix.git"
+  },
+  "homepage": "https://github.com/Yizhack092/dsh-image-type-fix#readme",
+  "bugs": {
+    "url": "https://github.com/Yizhack092/dsh-image-type-fix/issues"
+  },
+  "author": "dsh-image-type-fix contributors",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/client.test.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  }
+}
