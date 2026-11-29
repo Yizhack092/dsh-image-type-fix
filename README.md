@@ -14,7 +14,7 @@ DSH 宿主按扩展名认格式、按字节解码，两边不一致就拒绝，�
 
 ## 用法：装上，拖图，完事
 
-1. **装插件**：见下面「安装」——从 GitHub Release 的预构建包装，**不需要本机 git、不需要 npm 账号**。
+1. **装插件**：见下面「安装」——从 npm 装，**不需要本机 git**。
 2. 重启一次 DSH（宿主半边不热加载）。
 3. 像往常一样把图片拖进输入框。**没有第四步**——不用配置、不用开关、不用验证。
 
@@ -47,16 +47,25 @@ flowchart TD
 
 | 位置 | 做什么 |
 |---|---|
-| `@deepseek-ai/dsh-attachment-local` `src/store.ts:63` | 只在 `detected.mediaType !== declaredMediaType` 时抛 `IMAGE_TYPE_MISMATCH` —— 比的是「声明」和「字节」 |
+| `@deepseek-ai/dsh-attachment-local` `src/store.ts:63` | 只在 `detected.mediaType !== declaredMediaType` 时抛 `IMAGE_TYPE_MISMATCH` |
 | `@deepseek-ai/dsh-attachment-local` `src/image.ts` | sharp 解码，`MEDIA_TYPES` 只认 png / jpeg / webp / gif |
 | `@deepseek-ai/dsh-client-ui-conversation` `src/client/locales.ts:53` | 错误码折成那句「仅支持 PNG、JPG、WebP、GIF 格式的图片」 |
 
 ## 安装（新用户零 git）
 
-插件以**预构建 tarball** 放在 GitHub Release。DSH 从 Release 走 HTTP 下载，
-**不调用 git**，所以刚装好的 DSH（本机没有 git）也能直接装成功。
+插件已发布到 npm：**`dsh-image-type-fix`**。DSH 从 registry 下载 tarball，
+**不调用 git**，所以刚装好的 DSH 也能直接装成功。
 
-### 方式一：加目录（推荐）
+### 方式一：裸包名（推荐，最简单）
+
+```powershell
+dsh plugin --profile desktop add dsh-image-type-fix
+```
+
+这条会同时装包**并**把 bundle 注册进 `dsh.profile.bundles`——**别用裸 `pnpm add`**，
+它只装包不注册，DSH 不会加载。
+
+### 方式二：加目录（市场里点装）
 
 1. 插件市场 → **Add catalog / 添加目录**，粘贴：
 
@@ -65,19 +74,9 @@ flowchart TD
    ```
 
 2. 在市场里搜 `dsh-image-type-fix`，点安装。
-3. 重启 DSH，拖图进输入框即可。
+3. 重启 DSH。
 
-目录条目已带 `tarball` 字段，DSH 的 `installTargetFor` 返回 Release 的 tgz URL，
-pnpm 走 HTTP 下载，全程不碰 git。
-
-### 方式二：命令行（直接给 tarball）
-
-```powershell
-dsh plugin --profile desktop add "https://github.com/Yizhack092/dsh-image-type-fix/releases/download/v1.0.0/dsh-image-type-fix-1.0.0.tgz"
-```
-
-这条会同时装包**并**把 bundle 注册进 `dsh.profile.bundles`——**别用裸 `pnpm add`**，
-它只装包不注册，DSH 不会加载。
+目录条目带 `npm` 字段，DSH 的 `installTargetFor` 返回裸包名，走 registry 安装。
 
 ### 关于直接粘贴 GitHub 仓库链接
 
@@ -86,25 +85,24 @@ dsh plugin --profile desktop add "https://github.com/Yizhack092/dsh-image-type-f
 
     [ERR_PNPM_GIT_RESOLVE_FAILED] git ls-remote failed: 'git' 不是内部或外部命令
 
-要让这种情况也成功，需要本机有 git 并配置 TLS 后端；**免 git 请走上面的目录/tarball 方式**。
+**免 git 请用上面的 npm 方式**，别粘仓库 URL。
 
 ## 更新
 
-新版本会重发 Release tarball 并更新 catalog 的 tarball URL。先移除再装：
-
 ```powershell
 dsh plugin --profile desktop remove "dsh-image-type-fix"
-dsh plugin --profile desktop add "https://github.com/Yizhack092/dsh-image-type-fix/releases/download/v1.0.0/dsh-image-type-fix-1.0.0.tgz"
+dsh plugin --profile desktop add "dsh-image-type-fix"
 ```
+
+不带版本号，每次取 registry 最新。
 
 ## 装不上时先看这几条
 
 | 现象 | 原因 | 处理 |
 |---|---|---|
-| `ERR_PNPM_GIT_RESOLVE_FAILED` / `'git' 不是内部或外部命令` | 用了 GitHub 仓库 URL，走 git 依赖 | 改用目录/tarball 方式；或给本机装 git 并配 `http.sslBackend=openssl` |
-| `fetch-404` / tarball 下载失败 | Release 未发布，或 tag/文件名与 catalog 不一致 | 确认 release v1.0.0 已发布、asset 文件名完全一致 |
+| `fetch-404` / 找不到包 | 包还没发布，或镜像源没同步 | 确认 `npm view dsh-image-type-fix version` 有输出；国内镜像可 `curl -X PUT https://registry.npmmirror.com/dsh-image-type-fix/sync` |
+| `ERR_PNPM_GIT_RESOLVE_FAILED` / `'git' 不是内部或外部命令` | 用了 GitHub 仓库 URL，走 git 依赖 | 改用裸包名安装；或给本机装 git 并配 `http.sslBackend=openssl` |
 | 依赖有了，但插件页看不到、拖图仍报错 | 用了裸 `pnpm add`，没注册 bundle | 用 `dsh plugin ... add` 或插件页 Add plugin |
-| 市场里搜不到插件 | 没加目录，或目录 URL 不可达 | 先加 catalog，确认 RAW 链接能打开 |
 
 确认装没装成（读清单，不启动应用）：
 
@@ -115,7 +113,7 @@ $m.dependencies.'dsh-image-type-fix'
 $m.dsh.profile.bundles -contains 'dsh-image-type-fix'
 ```
 
-应输出 tarball URL 和 `True`。
+应输出版本号和 `True`。
 
 想确认当前页面走的是修正路（可选，端口用地址栏里那个）：
 
@@ -140,7 +138,6 @@ npm pack --dry-run
 - **画布侧不转码**：白名单外的格式（AVIF / HEIC / ICO）仍会被画布自己拒绝。
 - **不改变限额**：大小、数量、像素上限仍按声明类型判定。
 - **转码有代价**：只有宿主不收、浏览器能解的格式才转 PNG，会重新编码像素并丢 EXIF / ICC。
-- **服务端二次编码**：DSH 自己压存储副本时按 DSH 策略走，本插件不介入。
 
 ## 许可
 

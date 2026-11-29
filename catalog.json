@@ -9,12 +9,12 @@
       "name": "dsh-image-type-fix",
       "owner": "Yizhack092",
       "url": "https://github.com/Yizhack092/dsh-image-type-fix",
-      "tarball": "https://github.com/Yizhack092/dsh-image-type-fix/releases/download/v1.0.0/dsh-image-type-fix-1.0.0.tgz",
-      "install": "https://github.com/Yizhack092/dsh-image-type-fix/releases/download/v1.0.0/dsh-image-type-fix-1.0.0.tgz",
+      "npm": "dsh-image-type-fix",
+      "install": "dsh-image-type-fix",
       "category": ["utility"],
       "description": {
-        "zh": "上传前按文件字节判断图片真实格式并声明正确类型：扩展名是 .png、内容其实是 JPEG 的图片不再被拒成「格式不支持」。聊天输入框与无限画布文件节点两处生效。此条目从 GitHub Release 下载预构建包，不需要本机 git。",
-        "en": "Sniffs an image's real bytes before upload and declares the correct media type, so a JPEG saved as .png attaches instead of being refused. Installed from a GitHub Release tarball: no local git required."
+        "zh": "上传前按文件字节判断图片真实格式并声明正确类型：扩展名是 .png、内容其实是 JPEG 的图片不再被拒成「格式不支持」。聊天输入框与无限画布文件节点两处生效。从 npm 安装，无需本机 git。",
+        "en": "Sniffs an image's real bytes before upload and declares the correct media type, so a JPEG saved as .png attaches instead of being refused. Installs from npm: no local git required."
       },
       "added": "2026-11-29"
     }
