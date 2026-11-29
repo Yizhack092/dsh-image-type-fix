@@ -16,7 +16,7 @@
  * uploads is unchanged.
  */
 window.__ModuleLoader__.load({
-  id: '@local/dsh-image-type-fix',
+  id: 'dsh-image-type-fix',
   factory(require) {
     'use strict'
 

@@ -21,7 +21,7 @@ const windowStub = { __ModuleLoader__: { load: (entry) => { captured = entry } }
 new Function('window', clientSource)(windowStub)
 
 assert.ok(captured !== null, 'client.js must register itself with the module loader')
-assert.equal(captured.id, '@local/dsh-image-type-fix')
+assert.equal(captured.id, 'dsh-image-type-fix')
 
 const plugin = captured.factory(() => { throw new Error('the client half must not require modules') })
 const { sniffFormat, planUpload, planCanvasUpload, correctedName } = plugin.internals

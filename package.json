@@ -1,7 +1,6 @@
 {
-  "name": "@local/dsh-image-type-fix",
+  "name": "dsh-image-type-fix",
   "version": "1.0.0",
-  "private": true,
   "type": "module",
   "description": "Repair image uploads whose extension lies about the real bytes (a JPEG saved as .png)",
   "license": "MIT",
@@ -37,7 +36,11 @@
     "README.md"
   ],
   "scripts": {
-    "test": "node --test test/client.test.mjs"
+    "test": "node --test test/client.test.mjs",
+    "prepublishOnly": "node --test test/client.test.mjs"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "dsh": {
     "bundle": {

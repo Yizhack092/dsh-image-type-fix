@@ -14,12 +14,7 @@ DSH 宿主按扩展名认格式、按字节解码，两边不一致就拒绝，�
 
 ## 用法：装上，拖图，完事
 
-1. **插件（Plugins）→ Add plugin**，粘贴：
-
-   ```
-   https://github.com/Yizhack092/dsh-image-type-fix
-   ```
-
+1. **装插件**：见下面「安装」——从 npm 目录装，**不需要本机 git**。
 2. 重启一次 DSH（宿主半边不热加载）。
 3. 像往常一样把图片拖进输入框。**没有第四步**——不用配置、不用开关、不用验证。
 
@@ -56,66 +51,73 @@ flowchart TD
 | `@deepseek-ai/dsh-attachment-local` `src/image.ts` | sharp 解码，`MEDIA_TYPES` 只认 png / jpeg / webp / gif |
 | `@deepseek-ai/dsh-client-ui-conversation` `src/client/locales.ts:53` | 错误码折成那句「仅支持 PNG、JPG、WebP、GIF 格式的图片」 |
 
-## 安装方式
+## 安装（新用户零 git）
 
-**不限 DSH 版本**：清单里没有 `engines.dsh`，也没有 `@deepseek-ai/dsh*` 的 peer 依赖，宿主的兼容性判定直接返回「无要求」。
+插件已发布到 npm：**`dsh-image-type-fix`**。DSH 从 registry 下载 tarball，
+**不调用 git**，所以刚装好的 DSH 也能直接装成功。
 
-### 从 GitHub（推荐）
+### 方式一：加目录（推荐）
 
-见上面「用法」第 1 步。安装器接受的写法：
+1. 插件市场 → **Add catalog / 添加目录**，粘贴：
 
-| 写法 | 结果 |
-|---|---|
-| `https://github.com/Yizhack092/dsh-image-type-fix` | 收 |
-| `https://github.com/Yizhack092/dsh-image-type-fix.git` | 收 |
-| `github:Yizhack092/dsh-image-type-fix` | 收 |
-| `git+https://...`、`git@github.com:...` | 收 |
-| `.../dsh-image-type-fix/`（尾斜杠）、`.../tree/main` | **拒**：URL 既不是 git 仓库也不是 tarball |
-| `github.com/...`（无协议头） | **拒**：not a package name the registry accepts |
+   ```
+   https://raw.githubusercontent.com/Yizhack092/dsh-image-type-fix/main/catalog.json
+   ```
 
-### 从本地目录（改代码时）
+2. 在市场里搜 `dsh-image-type-fix`，点安装。
+3. 重启 DSH，拖图进输入框即可。
 
-```
-插件 → Add plugin → 选本目录
-```
+目录条目已带 `npm` 字段，DSH 的 `installTargetFor` 会直接返回包名走 registry 安装，
+全程不碰 git。
 
-本地目录是 `link:` 依赖，不经过打包，改完刷新页面即可；宿主半边仍需重启。
-
-### 命令行
+### 方式二：命令行
 
 ```powershell
-dsh plugin --profile desktop add "https://github.com/Yizhack092/dsh-image-type-fix"
+dsh plugin --profile desktop add dsh-image-type-fix
 ```
 
-这条会同时装包**并**把 bundle 注册进 `dsh.profile.bundles`——**别用裸 `pnpm add`**，它只装包不注册，DSH 不会加载。
+这条会同时装包**并**把 bundle 注册进 `dsh.profile.bundles`——**别用裸 `pnpm add`**，
+它只装包不注册，DSH 不会加载。
 
-### 更新
+### 关于直接粘贴 GitHub 链接
+
+把 `https://github.com/Yizhack092/dsh-image-type-fix` 粘进 Add plugin，DSH 会当 **git 依赖**
+处理，pnpm 解析时调 `git ls-remote`。本机没有可用 git 的新用户会失败：
+
+    [ERR_PNPM_GIT_RESOLVE_FAILED] git ls-remote failed: 'git' 不是内部或外部命令
+
+要让这种情况也成功，需要本机有 git 并配置 TLS 后端；**免 git 请走上面的 npm 目录方式**。
+
+## 更新
 
 ```powershell
-dsh plugin --profile desktop remove "@local/dsh-image-type-fix"
-dsh plugin --profile desktop add "https://github.com/Yizhack092/dsh-image-type-fix"
+dsh plugin --profile desktop remove "dsh-image-type-fix"
+dsh plugin --profile desktop add "dsh-image-type-fix"
 ```
 
-## 装不上时先看这三条
+catalog 的 `npm` 字段不带版本号，每次取 registry 最新。
+
+## 装不上时先看这几条
 
 | 现象 | 原因 | 处理 |
 |---|---|---|
-| `Packages: +1 -32`、`Moving ..._tmp_... to node_modules/.ignored/...`，插件没进 profile | 之前用本地目录装过，`node_modules/@local/dsh-image-type-fix` 是**指向已删目录的断链**，占着 pnpm 要写的位置 | 删断链再装：`Remove-Item -LiteralPath "$env:USERPROFILE/.dsh/profiles/desktop/node_modules/@local/dsh-image-type-fix" -Force -Recurse` |
-| 依赖有了，但插件页看不到、拖图仍报错 | 用了裸 `pnpm add`，没注册 bundle | 改用 `dsh plugin ... add` 或插件页 Add plugin |
-| `ERR_PNPM_TARBALL_URL_MISMATCH` 或一批依赖消失 | 带 `--registry` 换了源，pnpm 按新源重算整棵树 | 不要带 `--registry`；必要时用备份的 `package.json`、`pnpm-lock.yaml` 还原 |
+| `ERR_PNPM_GIT_RESOLVE_FAILED` / `'git' 不是内部或外部命令` | 用了 GitHub URL，走 git 依赖 | 改用 npm 目录方式；或给本机装 git 并配 `http.sslBackend=openssl` |
+| 依赖有了，但插件页看不到、拖图仍报错 | 用了裸 `pnpm add`，没注册 bundle | 用 `dsh plugin ... add` 或插件页 Add plugin |
+| 市场里搜不到插件 | 没加目录，或目录 URL 不可达 | 先加 catalog，确认 RAW 链接能打开 |
+| `ERR_PNPM_TARBALL_URL_MISMATCH` | 带了 `--registry` 换源，pnpm 按新源重算整棵树 | 不要带 `--registry` |
 
 确认装没装成（读清单，不启动应用）：
 
 ```powershell
 $p = "$env:USERPROFILE/.dsh/profiles/desktop/package.json"
 $m = Get-Content $p -Raw | ConvertFrom-Json
-$m.dependencies.'@local/dsh-image-type-fix'
-$m.dsh.profile.bundles -contains '@local/dsh-image-type-fix'
+$m.dependencies.'dsh-image-type-fix'
+$m.dsh.profile.bundles -contains 'dsh-image-type-fix'
 ```
 
-应输出 `github:Yizhack092/dsh-image-type-fix` 和 `True`。
+应输出包的版本号（如 `1.0.0`）和 `True`。
 
-想确认当前页面走的是修正路而不是原路（可选，端口用地址栏里那个）：
+想确认当前页面走的是修正路（可选，端口用地址栏里那个）：
 
 ```powershell
 curl.exe http://127.0.0.1:56854/api/dsh-image-type-fix/state
@@ -129,6 +131,7 @@ curl.exe http://127.0.0.1:56854/api/dsh-image-type-fix/state
 git clone https://github.com/Yizhack092/dsh-image-type-fix
 cd dsh-image-type-fix
 node --test test/client.test.mjs
+npm pack --dry-run
 ```
 
 ## 边界

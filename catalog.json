@@ -1,0 +1,22 @@
+{
+  "label": { "zh": "Dsh 图片类型修正", "en": "Dsh image type fix" },
+  "updated": "2026-11-29",
+  "categories": {
+    "utility": { "zh": "实用工具", "en": "Utility" }
+  },
+  "plugins": [
+    {
+      "name": "dsh-image-type-fix",
+      "owner": "Yizhack092",
+      "url": "https://github.com/Yizhack092/dsh-image-type-fix",
+      "npm": "dsh-image-type-fix",
+      "install": "dsh-image-type-fix",
+      "category": ["utility"],
+      "description": {
+        "zh": "上传前按文件字节判断图片真实格式并声明正确类型：扩展名是 .png、内容其实是 JPEG 的图片不再被拒成「格式不支持」。聊天输入框与无限画布文件节点两处生效。此条目从 npm 安装，不需要本机 git。",
+        "en": "Sniffs an image's real bytes before upload and declares the correct media type, so a JPEG saved as .png attaches instead of being refused. From npm: no local git required."
+      },
+      "added": "2026-11-29"
+    }
+  ]
+}
