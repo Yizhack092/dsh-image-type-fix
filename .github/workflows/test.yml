@@ -1,0 +1,31 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: ['20', '22']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Offline client tests
+        run: node --test test/client.test.mjs
+      - name: Package contents stay complete
+        run: |
+          npm pack --dry-run --json > pack.json
+          node -e "
+          const files = require('./pack.json')[0].files.map(f => f.path);
+          const required = ['package.json','index.js','client.js','cordis.patch.yml','locale/en.json','locale/zh.json','icon.svg'];
+          const missing = required.filter(f => !files.includes(f));
+          if (missing.length) { console.error('missing from package:', missing); process.exit(1); }
+          console.log('packed files ok:', files.length);
+          "
