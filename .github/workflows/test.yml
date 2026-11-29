@@ -36,19 +36,21 @@ jobs:
           const fs = require('node:fs');
           const patch = fs.readFileSync('cordis.patch.yml','utf8');
           const client = fs.readFileSync('client.js','utf8');
-          if (p.private) { console.error('package must be publishable (no private)'); process.exit(1); }
           if (!patch.includes('name: '' + p.name + ''')) { console.error('cordis.patch.yml name mismatch'); process.exit(1); }
           if (!client.includes('id: '' + p.name + ''')) { console.error('client.js id mismatch'); process.exit(1); }
           console.log('npm identity ok:', p.name);
           "
-      - name: Catalog entry installs from npm, not git
+      - name: Catalog tarball installs without git
         run: |
           node -e "
           const c = require('./catalog.json');
-          const e = c.plugins.find(p => p.npm);
-          if (!e) { console.error('catalog entry must carry an npm field'); process.exit(1); }
-          if (!/^[a-z0-9-~][a-z0-9-._~]*$/.test(e.npm)) { console.error('invalid npm name'); process.exit(1); }
-          if (!/^https?:///.test(e.url)) { console.error('catalog url must be http(s)'); process.exit(1); }
+          const e = c.plugins.find(p => p.tarball);
+          if (!e) { console.error('catalog entry must carry a tarball field'); process.exit(1); }
+          if (!/^https:\/\/github\.com\//.test(e.tarball)) { console.error('tarball must be github.com https'); process.exit(1); }
+          if (!/\.tgz$|\.tar\.gz$/.test(e.tarball)) { console.error('tarball must end in .tgz or .tar.gz'); process.exit(1); }
+          if (!e.tarball.includes('/releases/')) { console.error('tarball must be a GitHub Release asset'); process.exit(1); }
+          if (e.npm) { console.error('catalog must not carry npm for the git-free release route'); process.exit(1); }
+          if (!/^https?:\/\//.test(e.url)) { console.error('catalog url must be http(s)'); process.exit(1); }
           if (!Array.isArray(e.category) || e.category.length === 0) { console.error('catalog category required'); process.exit(1); }
-          console.log('catalog npm target ok:', e.npm);
+          console.log('catalog release tarball ok:', e.tarball);
           "
